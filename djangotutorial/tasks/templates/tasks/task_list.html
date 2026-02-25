@@ -1,0 +1,61 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Tasks — Task Tracker{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1 class="page-title">My Tasks</h1>
+    <div class="stats-bar">
+        <a href="{% url 'task_list' %}" class="stat-chip {% if not status_filter %}stat-active{% endif %}">
+            <span class="stat-count">{{ total }}</span> All
+        </a>
+        <a href="{% url 'task_list' %}?status=todo"
+            class="stat-chip stat-todo {% if status_filter == 'todo' %}stat-active{% endif %}">
+            <span class="stat-count">{{ todo_count }}</span> To Do
+        </a>
+        <a href="{% url 'task_list' %}?status=in_progress"
+            class="stat-chip stat-inprogress {% if status_filter == 'in_progress' %}stat-active{% endif %}">
+            <span class="stat-count">{{ in_progress_count }}</span> In Progress
+        </a>
+        <a href="{% url 'task_list' %}?status=done"
+            class="stat-chip stat-done {% if status_filter == 'done' %}stat-active{% endif %}">
+            <span class="stat-count">{{ done_count }}</span> Done
+        </a>
+    </div>
+</div>
+
+{% if tasks %}
+<div class="task-grid">
+    {% for task in tasks %}
+    <div class="task-card priority-{{ task.priority }}">
+        <div class="card-header">
+            <span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span>
+            <span class="badge badge-priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+        </div>
+        <h3 class="task-title">{{ task.title }}</h3>
+        {% if task.description %}
+        <p class="task-desc">{{ task.description|truncatewords:25 }}</p>
+        {% endif %}
+        <div class="card-meta">
+            {% if task.due_date %}
+            <span class="meta-item">📅 {{ task.due_date|date:"M d, Y" }}</span>
+            {% endif %}
+            <span class="meta-item">🕐 {{ task.created_at|date:"M d" }}</span>
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'task_toggle' task.pk %}" class="btn btn-toggle" title="Toggle Status">⟳</a>
+            <a href="{% url 'task_update' task.pk %}" class="btn btn-edit" title="Edit">✎</a>
+            <a href="{% url 'task_delete' task.pk %}" class="btn btn-delete" title="Delete">✕</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h2>No tasks yet</h2>
+    <p>Get started by creating your first task!</p>
+    <a href="{% url 'task_create' %}" class="btn btn-primary">+ Create Task</a>
+</div>
+{% endif %}
+{% endblock %}

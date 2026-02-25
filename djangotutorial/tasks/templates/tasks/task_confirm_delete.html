@@ -1,0 +1,21 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Delete Task — Task Tracker{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-card delete-card">
+        <div class="delete-icon">⚠️</div>
+        <h1 class="form-title">Delete Task</h1>
+        <p class="delete-message">Are you sure you want to delete <strong>"{{ task.title }}"</strong>? This action
+            cannot be undone.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                <a href="{% url 'task_list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
